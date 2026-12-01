@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof of Place vs proof of reserve — different questions, both needed</title>
+<meta name="description" content="Proof of reserve answers whether backing exists. Proof of Place answers whether the physical asset is where and what it claims at a point in time. Compare the two.">
+<link rel="canonical" href="https://mrpkk.github.io/verify-demos/proof-of-place/proof-of-place-vs-proof-of-reserve.html">
+<link rel="stylesheet" href="/verify-demos/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Proof of Place vs proof of reserve","description":"A practical comparison for RWA collateral and asset-backed tokens.","author":{"@type":"Organization","name":"Proof of Place"}}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <span class="brand">Living <span>Proof</span> / Proof of Place</span>
+  <a href="/verify-demos/living-proof/">Living Proof</a>
+  <a href="/verify-demos/proof-of-place/">Proof of Place</a>
+  <a href="/verify-demos/compare/living-proof-vs-passkeys.html">Compare</a>
+  <a href="https://mrpkk.github.io/verify-demos/pop/verify.html">Offline verifier</a>
+</nav>
+
+<div class="kicker">Two different questions</div>
+<h1>Proof of reserve asks “is there backing?”. Proof of Place asks “is the asset still there?”</h1>
+<p class="lead">Both can be true, and both can be gamed. They answer different questions, use different evidence, and fail in different ways. A collateral file needs both, plus the legal layer neither provides.</p>
+
+<table>
+  <tr><th>Question</th><th>Proof of reserve</th><th>Proof of Place</th></tr>
+  <tr><td>What is measured</td><td>Liabilities versus reserves; token supply versus backing</td><td>Physical state and location of a specific object at a specific time</td></tr>
+  <tr><td>Typical evidence</td><td>Attestations, bank statements, on-chain balances, auditor reports</td><td>Signed photo/video, EXIF, GPS, independent witness or sensor</td></tr>
+  <tr><td>Time model</td><td>Point-in-time attestation, often monthly</td><td>Repeatable reports with a hash chain between audits</td></tr>
+  <tr><td>Main failure</td><td>Stale or unaudited backing; commingled assets</td><td>Replay, mock location, a photo of a different object; no title check</td></tr>
+  <tr><td>What it never proves</td><td>That the reserves belong to this issuer free of liens</td><td>Ownership, valuation, legal encumbrances</td></tr>
+</table>
+
+<h2>Why a reserve report is not enough for physical collateral</h2>
+<p>A reserve attestation can be correct while the warehouse is empty, the machine is gone, or the container was moved. Conversely, a perfect site photo does not prove the asset is unencumbered. The two artifacts answer different risks and should not be sold as one.</p>
+
+<div class="note"><strong>Design rule:</strong> make the limits explicit. A report that says “title: not checked” is more useful than a badge that implies everything was checked. Proof of Place signs its <code>not_checked</code> list and its accuracy budget into the artifact.</div>
+
+<h2>What a combined file looks like</h2>
+<ol>
+  <li><strong>Legal:</strong> title, liens, jurisdiction — human counsel, not a photo.</li>
+  <li><strong>Reserve:</strong> supply and backing from the issuer or auditor.</li>
+  <li><strong>Place:</strong> repeatable signed reports for the physical object, verifiable offline.</li>
+  <li><strong>Monitoring:</strong> cadence, hash chain, and alerts when a report is missing or contradicted.</li>
+</ol>
+
+<h2>Verify the mechanism</h2>
+<p>The sample <code>pop/1</code> report includes a signed verdict, the position budget, and the list of what was not checked. Open it offline and change one byte to see the failure mode.</p>
+<a class="btn" href="https://mrpkk.github.io/verify-demos/pop/verify.html">Open the offline verifier</a>
+<a class="btn alt" href="/verify-demos/proof-of-place/">How Proof of Place works</a>
+
+<footer><p><a href="/verify-demos/proof-of-place/">Proof of Place</a> · <a href="/verify-demos/living-proof/">Living Proof</a></p></footer>
+</div>
+</body>
+</html>
