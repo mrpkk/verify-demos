@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Proof of Place — карта залогов</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  :root{
+    --bg:#070a12;--panel:#0d1320;--line:#1c2536;--txt:#e9eefb;--dim:#8792ab;
+    --gold:#E8B44A;--blue:#5B8DEF;--ok:#3ddc97;--warn:#f5b942;--bad:#ff6b6b;--idle:#5b6478;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  #map{position:absolute;inset:0;background:#0a0f1a}
+  .leaflet-container{background:#0a0f1a;font-family:inherit}
+  .leaflet-control-attribution{background:rgba(10,15,26,.75)!important;color:#8792ab!important;font-size:10px!important}
+  .leaflet-control-attribution a{color:#8792ab!important}
+  .leaflet-bar a{background:#0d1320!important;color:#e9eefb!important;border-color:#1c2536!important}
+  header{position:fixed;left:0;right:400px;top:0;z-index:1000;display:flex;align-items:center;gap:12px;padding:14px 18px;background:linear-gradient(180deg,rgba(7,10,18,.96),rgba(7,10,18,0))}
+  .brand{font-weight:700;font-size:17px;letter-spacing:-.3px}
+  .brand span{color:var(--gold)}
+  .pill{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.03)}
+  .spacer{flex:1}
+  .btn{border:0;border-radius:11px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer;background:var(--blue);color:#fff}
+  .btn.gold{background:linear-gradient(90deg,var(--gold),#d99a2b);color:#151006}
+  .btn.ghost{background:#1a2233;color:var(--txt)}
+  aside{position:fixed;right:0;top:0;bottom:0;width:400px;background:var(--panel);border-left:1px solid var(--line);z-index:1100;display:flex;flex-direction:column;overflow:auto;padding:16px;gap:12px}
+  .card{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+  .muted{color:var(--dim);font-size:12px}
+  .chip{font-size:10px;font-weight:700;border-radius:999px;padding:3px 8px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+  .chip.ok{background:rgba(61,220,151,.12);color:var(--ok);border:1px solid rgba(61,220,151,.3)}
+  .chip.warn{background:rgba(245,185,66,.12);color:var(--warn);border:1px solid rgba(245,185,66,.3)}
+  .chip.bad{background:rgba(255,107,107,.12);color:var(--bad);border:1px solid rgba(255,107,107,.3)}
+  .chip.idle{background:rgba(91,100,120,.15);color:var(--idle);border:1px solid rgba(91,100,120,.35)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .stat{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+  .stat b{display:block;font-size:15px;margin-top:1px}
+  .layers{margin-top:8px}
+  .layer{display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dashed rgba(255,255,255,.06);padding:5px 0}
+  .layer span:last-child{color:var(--dim)}
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .actions .btn{flex:1}
+  .list{display:flex;flex-direction:column;gap:6px}
+  .item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;cursor:pointer;background:rgba(255,255,255,.02)}
+  .item:hover{border-color:#2c3a54}
+  .item .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .item .t{flex:1;font-size:13px}
+  .item .s{font-size:11px;color:var(--dim)}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .f{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer;color:var(--dim);background:transparent}
+  .f.on{color:#151006;background:var(--gold);border-color:var(--gold);font-weight:700}
+  .modal{position:fixed;inset:0;z-index:2000;background:rgba(4,6,12,.72);display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.on{display:flex}
+  .sheet{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .sheet h3{font-size:17px;margin-bottom:6px}
+  .drop{border:1px dashed #2c3a54;border-radius:14px;padding:22px;text-align:center;color:var(--dim);margin:12px 0;cursor:pointer}
+  .drop.on{border-color:var(--ok);background:rgba(61,220,151,.05)}
+  .receipt{font-family:ui-monospace,monospace;font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:160px;overflow:auto;background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+  .legend{position:absolute;left:16px;bottom:16px;z-index:900;display:flex;gap:10px;font-size:11px;color:var(--dim);background:rgba(10,15,26,.8);border:1px solid var(--line);border-radius:10px;padding:8px 12px;backdrop-filter:blur(6px)}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+  .pin{width:16px;height:16px;border-radius:50%;border:2px solid #0a0f1a;box-shadow:0 0 0 5px rgba(255,255,255,.06)}
+  .leaflet-popup-content-wrapper{background:#0d1320;color:#e9eefb;border:1px solid #1c2536;border-radius:12px}
+  .leaflet-popup-tip{background:#0d1320}
+  @media(max-width:900px){
+    header{right:0}
+    aside{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:48vh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+    .legend{bottom:52vh}
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<header>
+  <div class="brand">Proof of <span>Place</span></div>
+  <div class="pill">RWA collateral · live map</div>
+  <div class="spacer"></div>
+  <button class="btn gold" id="checkBtn">Проверить объект</button>
+</header>
+
+<aside>
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="h1" id="name">Склад «Север»</div>
+        <div class="muted" id="sub">parcel · Москва · залог по кредиту</div>
+      </div>
+      <div class="chip ok" id="chip">confirmed</div>
+    </div>
+    <div class="muted" id="claim" style="margin-top:8px">«Склад цел, ворота закрыты, следов затопления нет»</div>
+    <div class="muted" id="when" style="margin-top:4px">последняя проверка 12 минут назад</div>
+    <div class="stats">
+      <div class="stat"><span class="muted">расстояние</span><b id="dist">2.7 м</b></div>
+      <div class="stat"><span class="muted">бюджет</span><b id="budget">50 м</b></div>
+      <div class="stat"><span class="muted">слоёв</span><b id="layers">3</b></div>
+      <div class="stat"><span class="muted">окно</span><b id="window">в норме</b></div>
+    </div>
+    <div class="layers" id="layerList"></div>
+    <div class="actions">
+      <button class="btn gold" id="checkSelected">Проверить сейчас</button>
+      <button class="btn ghost" id="download">Скачать отчёт</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row"><b>Объекты</b><span class="muted" id="count">4</span></div>
+    <div class="filters" id="filters" style="margin:8px 0">
+      <button class="f on" data-f="all">все</button>
+      <button class="f" data-f="confirmed">confirmed</button>
+      <button class="f" data-f="partial">partial</button>
+      <button class="f" data-f="contradicted">contradicted</button>
+      <button class="f" data-f="none">нет данных</button>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div class="card">
+    <div class="muted">Отчёт проверяется без нас: ZIP, 6 шагов, офлайн. Подпись Ed25519. Первая страница — «что мы не проверяли». <a href="https://mrpkk.github.io/verify-demos/pop/verify.html" target="_blank" style="color:var(--gold)">Открыть верификатор</a></div>
+  </div>
+</aside>
+
+<div class="legend">
+  <span><i style="background:#3ddc97"></i>confirmed</span>
+  <span><i style="background:#f5b942"></i>partial</span>
+  <span><i style="background:#ff6b6b"></i>contradicted</span>
+  <span><i style="background:#5b6478"></i>нет данных</span>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="row"><h3>Проверка объекта</h3><button class="btn ghost" id="closeModal" style="padding:6px 10px">✕</button></div>
+    <div class="muted" id="modalSub">Склад «Север» · загрузка фото или видео</div>
+    <div class="drop" id="drop">Перетащите фото/видео или нажмите, чтобы выбрать</div>
+    <input type="file" id="file" accept="image/*,video/*" style="display:none">
+    <div class="actions">
+      <button class="btn gold" id="runCheck">Проверить</button>
+      <button class="btn ghost" id="cancelCheck">Отмена</button>
+    </div>
+    <div class="receipt" id="receipt" style="display:none"></div>
+  </div>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script>
+const ASSETS = [
+  {id:0, name:"Склад «Север»", sub:"parcel · Москва · залог по кредиту", status:"confirmed", claim:"«Склад цел, ворота закрыты, следов затопления нет»", when:"последняя проверка 12 минут назад", dist:2.7, budget:50, layers:3, window:"в норме", lat:55.7601, lon:37.6180, history:[["12м","дрон-оператор · подтверждено"],["вчера","клиент · фото, EXIF ok"],["28.11","аудит · partial, 84 м"]]},
+  {id:1, name:"Дом, Ленинградский", sub:"building · залог · RWA-выпуск", status:"partial", claim:"«Дом цел, фасад без повреждений»", when:"проверка 4 часа назад", dist:84, budget:50, layers:2, window:"в норме", lat:55.7900, lon:37.5600, history:[["4ч","клиент · фото, EXIF ok"],["27.11","аудит · confirmed"]]},
+  {id:2, name:"Ангар «Восток»", sub:"warehouse · обеспечение", status:"contradicted", claim:"«Ворота закрыты, следов протечки нет»", when:"проверка вчера", dist:1200, budget:50, layers:2, window:"вне окна", lat:55.7350, lon:37.6900, history:[["вчера","клиент · фото"],["20.11","аудит · contradicted"]]},
+  {id:3, name:"Ферма «Юг»", sub:"crop · залог", status:"none", claim:"«Урожай на месте, поля без затопления»", when:"проверок не было", dist:null, budget:null, layers:0, window:"—", lat:55.7000, lon:37.5200, history:[]}
+];
+const COLORS={confirmed:"#3ddc97",partial:"#f5b942",contradicted:"#ff6b6b",none:"#5b6478"};
+let selected=0, filter="all", checkTarget=0;
+
+const map=L.map('map',{zoomControl:true,attributionControl:true}).setView([55.752,37.615],11);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles &copy; Esri'}).addTo(map);
+
+const markers={};
+ASSETS.forEach(a=>{
+  const icon=L.divIcon({className:'',html:`<div class="pin" style="background:${COLORS[a.status]}"></div>`,iconSize:[16,16],iconAnchor:[8,8]});
+  const m=L.marker([a.lat,a.lon],{icon}).addTo(map);
+  m.on('click',()=>select(a.id));
+  markers[a.id]=m;
+});
+
+function chipClass(s){return s==="confirmed"?"ok":s==="partial"?"warn":s==="contradicted"?"bad":"idle";}
+function select(id){
+  selected=id; const a=ASSETS[id];
+  document.getElementById('name').textContent=a.name;
+  document.getElementById('sub').textContent=a.sub;
+  const c=document.getElementById('chip'); c.className='chip '+chipClass(a.status); c.textContent=a.status;
+  document.getElementById('claim').textContent=a.claim;
+  document.getElementById('when').textContent=a.when;
+  document.getElementById('dist').textContent=a.dist==null?'—':a.dist+' м';
+  document.getElementById('budget').textContent=a.budget==null?'—':a.budget+' м';
+  document.getElementById('layers').textContent=a.layers;
+  document.getElementById('window').textContent=a.window;
+  const ll=document.getElementById('layerList');
+  ll.innerHTML='';
+  const layers=[["content · фото/видео", a.layers>0?"sha256 ok":"нет"],["position · EXIF + GPS", a.dist==null?"нет":a.dist+" м"],["independent · дрон", a.layers>=3?"подпись ok":"нет"],["immutability", a.layers>0?"hash-chain":"нет"]];
+  layers.forEach(([k,v])=>{const d=document.createElement('div');d.className='layer';d.innerHTML=`<span>${k}</span><span>${v}</span>`;ll.appendChild(d);});
+  map.panTo([a.lat,a.lon]);
+  renderList();
+}
+function renderList(){
+  const l=document.getElementById('list'); l.innerHTML='';
+  ASSETS.filter(a=>filter==="all"||a.status===filter).forEach(a=>{
+    const d=document.createElement('div'); d.className='item';
+    d.innerHTML=`<span class="dot" style="background:${COLORS[a.status]}"></span><span class="t">${a.name}<div class="s">${a.when}</div></span><span class="chip ${chipClass(a.status)}">${a.status}</span>`;
+    d.onclick=()=>select(a.id); l.appendChild(d);
+  });
+  document.getElementById('count').textContent=ASSETS.length;
+}
+document.querySelectorAll('.f').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.f').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); filter=b.dataset.f; renderList();
+});
+
+function openCheck(id){
+  checkTarget=id; const a=ASSETS[id];
+  document.getElementById('modalSub').textContent=a.name+' · загрузка фото или видео';
+  document.getElementById('receipt').style.display='none';
+  document.getElementById('drop').textContent='Перетащите фото/видео или нажмите, чтобы выбрать';
+  document.getElementById('modal').classList.add('on');
+}
+document.getElementById('checkBtn').onclick=()=>openCheck(selected);
+document.getElementById('checkSelected').onclick=()=>openCheck(selected);
+document.getElementById('closeModal').onclick=()=>document.getElementById('modal').classList.remove('on');
+document.getElementById('cancelCheck').onclick=()=>document.getElementById('modal').classList.remove('on');
+document.getElementById('drop').onclick=()=>document.getElementById('file').click();
+document.getElementById('file').onchange=e=>{ if(e.target.files[0]) document.getElementById('drop').textContent='Выбрано: '+e.target.files[0].name; };
+
+document.getElementById('runCheck').onclick=()=>{
+  const a=ASSETS[checkTarget];
+  // демо: свежая съёмка с небольшим отклонением
+  const delta=Math.random()*18; const budget=Math.max(50, a.budget||50);
+  let verdict='confirmed';
+  if(delta>budget*10) verdict='contradicted'; else if(delta>budget) verdict='partial';
+  a.status=verdict; a.dist=Math.round(delta*10)/10; a.budget=budget; a.layers=Math.max(a.layers,2); a.window='в норме';
+  a.when='только что'; a.history.unshift(['сейчас','вы · проверка '+verdict]);
+  const m=markers[a.id]; m.setIcon(L.divIcon({className:'',html:`<div class="pin" style="background:${COLORS[verdict]}"></div>`,iconSize:[16,16],iconAnchor:[8,8]}));
+  const receipt={
+    version:"pop/1", report_id:"pop_demo_"+Date.now(), issued_at:new Date().toISOString(),
+    subject:{type:"parcel", id:"demo-"+a.id, claim:a.claim},
+    claim_window:{from:new Date(Date.now()-3600e3).toISOString(), to:new Date().toISOString()},
+    layers:[{name:"content",source:"client",captured_at:new Date().toISOString()},{name:"position",claimed:{lat:a.lat,lon:a.lon},distance_m:a.dist},{name:"immutability",note:"demo, без подписи"}],
+    verdict, limits:["demo data, no signature","GPS can be spoofed","AI-image forensics out of scope"], not_checked:["title and ownership","structural integrity"]
+  };
+  const r=document.getElementById('receipt'); r.style.display='block';
+  r.textContent=JSON.stringify(receipt,null,2);
+  a.receipt=receipt;
+  select(a.id);
+};
+document.getElementById('download').onclick=()=>{
+  const a=ASSETS[selected]; const data=a.receipt||{version:"pop/1",report_id:"pop_demo_"+selected,verdict:a.status,note:"demo without signature"};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob); const x=document.createElement('a');
+  x.href=url; x.download='pop-report-'+selected+'.json'; x.click(); URL.revokeObjectURL(url);
+};
+
+renderList(); select(0);
+</script>
+</body>
+</html>
