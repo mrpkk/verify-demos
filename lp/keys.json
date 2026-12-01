@@ -1,0 +1,23 @@
+{
+ "bundle_version": "2026-11-30T12:00:00Z",
+ "issuer": "living-proof",
+ "keys": [
+  {
+   "key_id": "lp-demo-1",
+   "kind": "artifact",
+   "alg": "Ed25519",
+   "public_key": "FnHxcSZyTOLAHKQytGh4j7-K0LUitQlC3LO912Pyo6g",
+   "fingerprint": "61b43511e41e2fba",
+   "not_before": "2026-01-01T00:00:00Z",
+   "not_after": "2027-12-31T23:59:59Z",
+   "status": "active",
+   "revoked_at": null
+  }
+ ],
+ "policy": {
+  "max_age_s": null,
+  "ocr_conf_min": 0.9,
+  "phash_dist_max": 10,
+  "clock_skew_s": 300
+ }
+}

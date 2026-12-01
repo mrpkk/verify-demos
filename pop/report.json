@@ -1,0 +1,97 @@
+{
+  "version": "pop/1",
+  "report_id": "pop_E4022FEE2449EEB14DED455351",
+  "issued_at": "2026-11-30T12:05:00Z",
+  "subject": {
+    "type": "building",
+    "id": "warehouse-118",
+    "claim": "Warehouse intact, gate closed, no visible flood damage"
+  },
+  "claim_window": {
+    "from": "2026-11-30T09:00:00Z",
+    "to": "2026-11-30T12:00:00Z"
+  },
+  "layers": [
+    {
+      "name": "content",
+      "source": "client",
+      "captured_at": "2026-11-30T10:41:12Z",
+      "media": [
+        {
+          "role": "primary",
+          "mime": "image/jpeg",
+          "sha256": "878ee6f23920be2216b90c9feb1ac228e37963622a4c2fdd315fb89c0c462e0f",
+          "bytes": 3225,
+          "exif": {
+            "taken_at": "2026-11-30T10:41:12Z",
+            "gps": {
+              "lat": 55.7558151,
+              "lon": 37.6175342
+            },
+            "device": "Google Pixel 8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "position",
+      "claimed": {
+        "lat": 55.7558,
+        "lon": 37.6175
+      },
+      "observations": [
+        {
+          "lat": 55.7558151,
+          "lon": 37.6175342,
+          "accuracy_m": 12.0,
+          "observed_at": "2026-11-30T10:41:12Z",
+          "source": "exif"
+        }
+      ],
+      "distance_m": 2.7
+    },
+    {
+      "name": "independent",
+      "method": "drone",
+      "provider": "partner:drone-ops-77",
+      "evidence": {
+        "mime": "video/mp4",
+        "sha256": "33c5f640734baa2bcda568148ad47c88e3ea87156eaa6b99d1e3e6288340818b",
+        "bytes": 88
+      },
+      "captured_at": "2026-11-30T10:52:30Z",
+      "attestation": {
+        "key_id": "pop-drone77-2026q4",
+        "signature": "El+J7kXYVljZ8R492jRvqizTnbkw1F7r4nLLTQGOQJV4gNRYNVJgvPmdzX2130lOf/h2Oo8Bc4Urc1Bp3CTHDg=="
+      }
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "position",
+      "claimed": "55.7558,37.6175",
+      "observed": "55.7558151,37.6175342",
+      "delta": "2.7 m <= 50 m"
+    }
+  ],
+  "verdict": "confirmed",
+  "limits": [
+    "GPS can be spoofed",
+    "EXIF time has no timezone; treated as UTC",
+    "AI-image forensics out of scope v1",
+    "video is hashed, not decoded"
+  ],
+  "not_checked": [
+    "title and ownership",
+    "structural integrity",
+    "measurements and quantities"
+  ],
+  "key_id": "pop-main-2026q4",
+  "public_key": "HfGknUP9yVyh/qWVp69TyqIlXo0kgdIti5yNCWkcQRM=",
+  "immutability": {
+    "name": "immutability",
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "report_hash": "5a6d3032bd3aceb7fd3d42f7acbd49a66a8713d11f3e092227dfc569b3defbb8"
+  },
+  "signature": "uMQQC3yBuHEVfArebv4uKWnTd4BpBGItvrnkNjQliNnyKhAKe5gYyDhmd0UjnT90VdOaAZghBhT1IMSRVyiCDA=="
+}

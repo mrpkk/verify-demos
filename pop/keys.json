@@ -1,0 +1,24 @@
+{
+  "pop-main-2026q4": {
+    "public_key": "HfGknUP9yVyh/qWVp69TyqIlXo0kgdIti5yNCWkcQRM=",
+    "role": "issuer",
+    "valid_from": "2026-10-01T00:00:00Z",
+    "valid_to": "2027-12-31T23:59:59Z",
+    "status": "active"
+  },
+  "pop-drone77-2026q4": {
+    "public_key": "mlTjDEX67q71T0RYCKOMr+7xC5NUfbxYrQQ1advT424=",
+    "role": "partner",
+    "valid_from": "2026-10-01T00:00:00Z",
+    "valid_to": "2027-12-31T23:59:59Z",
+    "status": "active",
+    "provider": "partner:drone-ops-77"
+  },
+  "pop-old-2025q4": {
+    "public_key": "AQdSRWb0H9kk1oETA2Fvw8WcuD+eEY5Zz5yoyQPZ62U=",
+    "role": "issuer",
+    "valid_from": "2026-10-01T00:00:00Z",
+    "valid_to": "2025-12-31T23:59:59Z",
+    "status": "active"
+  }
+}
