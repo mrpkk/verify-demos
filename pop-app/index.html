@@ -212,26 +212,37 @@ document.getElementById('cancelCheck').onclick=()=>document.getElementById('moda
 document.getElementById('drop').onclick=()=>document.getElementById('file').click();
 document.getElementById('file').onchange=e=>{ if(e.target.files[0]) document.getElementById('drop').textContent='Выбрано: '+e.target.files[0].name; };
 
-document.getElementById('runCheck').onclick=()=>{
-  const a=ASSETS[checkTarget];
-  // демо: свежая съёмка с небольшим отклонением
-  const delta=Math.random()*18; const budget=Math.max(50, a.budget||50);
-  let verdict='confirmed';
-  if(delta>budget*10) verdict='contradicted'; else if(delta>budget) verdict='partial';
-  a.status=verdict; a.dist=Math.round(delta*10)/10; a.budget=budget; a.layers=Math.max(a.layers,2); a.window='в норме';
-  a.when='только что'; a.history.unshift(['сейчас','вы · проверка '+verdict]);
-  const m=markers[a.id]; m.setIcon(L.divIcon({className:'',html:`<div class="pin" style="background:${COLORS[verdict]}"></div>`,iconSize:[16,16],iconAnchor:[8,8]}));
-  const receipt={
-    version:"pop/1", report_id:"pop_demo_"+Date.now(), issued_at:new Date().toISOString(),
-    subject:{type:"parcel", id:"demo-"+a.id, claim:a.claim},
-    claim_window:{from:new Date(Date.now()-3600e3).toISOString(), to:new Date().toISOString()},
-    layers:[{name:"content",source:"client",captured_at:new Date().toISOString()},{name:"position",claimed:{lat:a.lat,lon:a.lon},distance_m:a.dist},{name:"immutability",note:"demo, без подписи"}],
-    verdict, limits:["demo data, no signature","GPS can be spoofed","AI-image forensics out of scope"], not_checked:["title and ownership","structural integrity"]
-  };
-  const r=document.getElementById('receipt'); r.style.display='block';
-  r.textContent=JSON.stringify(receipt,null,2);
+function applyVerdict(a, verdict, dist, receipt){
+  a.status=verdict; a.dist=dist; a.budget=Math.max(50,a.budget||50);
+  a.layers=Math.max(a.layers,2); a.window='в норме'; a.when='только что';
   a.receipt=receipt;
+  a.history.unshift(['сейчас','вы · проверка '+verdict]);
+  const m=markers[a.id]; m.setIcon(L.divIcon({className:'',html:`<div class="pin" style="background:${COLORS[verdict]}"></div>`,iconSize:[16,16],iconAnchor:[8,8]}));
+  const r=document.getElementById('receipt'); r.style.display='block'; r.textContent=JSON.stringify(receipt,null,2);
   select(a.id);
+}
+const API=new URLSearchParams(location.search).get('api')||'';
+document.getElementById('runCheck').onclick=async()=>{
+  const a=ASSETS[checkTarget];
+  const f=document.getElementById('file').files[0];
+  if(API && f){
+    try{
+      const b64=await new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(String(rd.result).split(',')[1]);rd.readAsDataURL(f);});
+      const resp=await fetch(API.replace(/\/$/,'')+'/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photo_b64:b64,lat:a.lat,lon:a.lon,claim:a.claim})});
+      const d=await resp.json();
+      if(!resp.ok) throw new Error(d.error||'check failed');
+      const dist=(d.report.layers.find(l=>l.name==='position')||{}).distance_m ?? null;
+      applyVerdict(a,d.report.verdict,dist,d.report);
+      return;
+    }catch(e){
+      const r=document.getElementById('receipt'); r.style.display='block';
+      r.textContent='API error: '+e.message+'\n— ниже демо-результат';
+    }
+  }
+  const delta=Math.random()*18; const budget=Math.max(50,a.budget||50);
+  let verdict='confirmed'; if(delta>budget*10) verdict='contradicted'; else if(delta>budget) verdict='partial';
+  const receipt={version:"pop/1",report_id:"pop_demo_"+Date.now(),issued_at:new Date().toISOString(),subject:{type:"parcel",id:"demo-"+a.id,claim:a.claim},claim_window:{from:new Date(Date.now()-3600e3).toISOString(),to:new Date().toISOString()},layers:[{name:"content",source:"client"},{name:"position",claimed:{lat:a.lat,lon:a.lon},distance_m:Math.round(delta*10)/10},{name:"immutability",note:"demo, без подписи"}],verdict,limits:["demo data, no signature","GPS can be spoofed"],not_checked:["title and ownership"]};
+  applyVerdict(a,verdict,Math.round(delta*10)/10,receipt);
 };
 document.getElementById('download').onclick=()=>{
   const a=ASSETS[selected]; const data=a.receipt||{version:"pop/1",report_id:"pop_demo_"+selected,verdict:a.status,note:"demo without signature"};
