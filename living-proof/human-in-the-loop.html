@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human-in-the-loop approval receipts for AI agents — Living Proof</title>
+<meta name="description" content="When an AI agent pauses for human approval, logs show a click. Living Proof returns a portable, offline-verifiable receipt that a live person confirmed the exact action.">
+<link rel="canonical" href="https://mrpkk.github.io/verify-demos/living-proof/human-in-the-loop.html">
+<link rel="stylesheet" href="/verify-demos/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Human-in-the-loop approval receipts for AI agents","description":"Portable evidence that a person approved an agent action, not just a workflow log line.","author":{"@type":"Organization","name":"Living Proof"}}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <span class="brand">Living <span>Proof</span> / Proof of Place</span>
+  <a href="/verify-demos/living-proof/">Living Proof</a>
+  <a href="/verify-demos/proof-of-place/">Proof of Place</a>
+  <a href="/verify-demos/compare/living-proof-vs-passkeys.html">Compare</a>
+  <a href="https://mrpkk.github.io/verify-demos/lp/verify.html">Offline verifier</a>
+</nav>
+
+<div class="kicker">For agent builders</div>
+<h1>When an agent asks a human to approve, what comes back?</h1>
+<p class="lead">Usually a log line: <code>approved_by: user_42</code>. It proves a session clicked a button. It does not travel with the transaction, it cannot be checked by a third party, and it disappears when the vendor changes its schema.</p>
+
+<h2>Return evidence instead</h2>
+<p>Living Proof wraps the approval in a signed artifact bound to the action the agent proposed: the tool call, the amount, the recipient, or the document hash. The receipt is canonical JSON with an Ed25519 signature, so it can be verified offline by the agent, the customer, an auditor, or a court.</p>
+
+<div class="note"><strong>Binding matters.</strong> The artifact commits to the action reference and amount before the human confirms. Changing either after confirmation produces <code>BAD_SIGNATURE</code>, not a silent new approval.</div>
+
+<h2>Minimal flow</h2>
+<ol>
+  <li>The agent pauses and creates a challenge for the exact action: <code>payment 42.00 USDC to 0x…</code></li>
+  <li>The person confirms with two of three factors: passkey, live task, witness.</li>
+  <li>The workflow receives a receipt and a reference ID; the receipt is attached to the transaction record.</li>
+  <li>Anyone verifies it later with the pinned public key — no API call, no vendor dependency.</li>
+</ol>
+
+<h2>What this does not solve</h2>
+<ul>
+  <li>It does not make the agent honest; it makes the human approval auditable.</li>
+  <li>It does not prove the person's legal identity.</li>
+  <li>It does not replace your policy engine; it gives the policy engine evidence.</li>
+</ul>
+
+<h2>For frameworks and gateways</h2>
+<p>If you build agent approvals, escrow, or human review queues, the offline verifier can be embedded in your docs as a reference implementation. The artifact format and test vectors are published; the API accepts a challenge and returns a signed receipt.</p>
+<a class="btn" href="https://mrpkk.github.io/verify-demos/lp/verify.html">Try the offline verifier</a>
+<a class="btn alt" href="/verify-demos/living-proof/">How Living Proof works</a>
+
+<footer><p><a href="/verify-demos/living-proof/">Living Proof</a> · <a href="/verify-demos/proof-of-place/">Proof of Place</a> · <a href="/verify-demos/compare/living-proof-vs-passkeys.html">Living Proof vs passkeys</a></p></footer>
+</div>
+</body>
+</html>
