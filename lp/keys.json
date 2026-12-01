@@ -6,8 +6,8 @@
    "key_id": "lp-demo-1",
    "kind": "artifact",
    "alg": "Ed25519",
-   "public_key": "FnHxcSZyTOLAHKQytGh4j7-K0LUitQlC3LO912Pyo6g",
-   "fingerprint": "61b43511e41e2fba",
+   "public_key": "t2aW-ycLSmVvRQ-iPlzSGSThwoQ8jPG_9zKfQ6T6Ofo",
+   "fingerprint": "1bdd6cd12ef6aaf1",
    "not_before": "2026-01-01T00:00:00Z",
    "not_after": "2027-12-31T23:59:59Z",
    "status": "active",
@@ -18,6 +18,8 @@
   "max_age_s": null,
   "ocr_conf_min": 0.9,
   "phash_dist_max": 10,
-  "clock_skew_s": 300
+  "clock_skew_s": 300,
+  "webauthn_rp_id": "rta.lat",
+  "webauthn_origin": "https://rta.lat"
  }
 }
