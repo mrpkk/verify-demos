@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://mrpkk.github.io/verify-demos/living-proof/</loc><lastmod>2026-12-02</lastmod><priority>1.0</priority></url>
+  <url><loc>https://mrpkk.github.io/verify-demos/living-proof/human-in-the-loop.html</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mrpkk.github.io/verify-demos/proof-of-place/</loc><lastmod>2026-12-02</lastmod><priority>1.0</priority></url>
+  <url><loc>https://mrpkk.github.io/verify-demos/proof-of-place/proof-of-place-vs-proof-of-reserve.html</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mrpkk.github.io/verify-demos/compare/living-proof-vs-passkeys.html</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://mrpkk.github.io/verify-demos/lp/verify.html</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://mrpkk.github.io/verify-demos/pop/verify.html</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://mrpkk.github.io/verify-demos/pop-app/</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
+</urlset>
