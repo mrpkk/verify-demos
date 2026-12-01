@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof of Place — verifiable evidence that an asset is where it claims to be</title>
+<meta name="description" content="Proof of Place turns a photo into a signed pop/1 report with content, position, independent, and immutability layers. Verdict: confirmed, partial, contradicted, or insufficient.">
+<link rel="canonical" href="https://mrpkk.github.io/verify-demos/proof-of-place/">
+<link rel="stylesheet" href="/verify-demos/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":"Proof of Place","description":"Signed, offline-verifiable evidence of an object's state and location for RWA collateral, claims, and inspections.","brand":{"@type":"Brand","name":"Proof of Place"},"offers":{"@type":"Offer","price":"300","priceCurrency":"USD","description":"Per report; monitoring from $250/month."}}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <span class="brand">Living <span>Proof</span> / Proof of Place</span>
+  <a href="/verify-demos/living-proof/">Living Proof</a>
+  <a href="/verify-demos/proof-of-place/">Proof of Place</a>
+  <a href="/verify-demos/compare/living-proof-vs-passkeys.html">Compare</a>
+  <a href="https://mrpkk.github.io/verify-demos/pop/verify.html">Offline verifier</a>
+</nav>
+
+<div class="kicker">Between audits</div>
+<h1>What proves the collateral is still there between two audits?</h1>
+<p class="lead">Proof of Place turns a site photo into a signed <code>pop/1</code> report with four layers and an explicit verdict. The report can be verified offline; it also states what was not checked.</p>
+
+<h2>Four layers, one verdict</h2>
+<div class="grid">
+  <div class="card"><h3>Content</h3><p>SHA-256 of the media, EXIF capture time, camera model. A changed byte is <code>TAMPERED</code>.</p></div>
+  <div class="card"><h3>Position</h3><p>Claimed coordinates versus EXIF GPS. The distance must fit the budget: <code>max(50 m, 3 × accuracy)</code>.</p></div>
+  <div class="card"><h3>Independent</h3><p>A second source — drone, witness, sensor — signed by its own pinned key. Without it the ceiling is <code>partial</code>.</p></div>
+  <div class="card"><h3>Immutability</h3><p>Canonical JSON (RFC 8785), Ed25519 signature, <code>report_hash</code>, and a hash chain field for online registries.</p></div>
+</div>
+
+<h2>Verdicts are bounded, not marketing</h2>
+<table>
+  <tr><th>Verdict</th><th>Meaning</th></tr>
+  <tr><td><code>confirmed</code></td><td>All required layers agree within budget.</td></tr>
+  <tr><td><code>partial</code></td><td>Content and position agree; the independent layer is missing or weak.</td></tr>
+  <tr><td><code>contradicted</code></td><td>Position or time is outside the budget.</td></tr>
+  <tr><td><code>insufficient</code></td><td>Not enough data for a verdict; the report says what is missing.</td></tr>
+</table>
+
+<div class="note warn"><strong>What it does not prove:</strong> title, ownership, liens, valuation, or structural integrity. A valid signature means the report is intact and self-consistent — not that the object is valuable or unencumbered. Those fields are explicitly <code>not_checked</code>.</div>
+
+<h2>For RWA issuers and inspectors</h2>
+<ul>
+  <li>Attach a signed report to a collateral file instead of an untraceable photo album.</li>
+  <li>Let a holder verify the report without calling the issuer's server.</li>
+  <li>Schedule repeat checks and compare the hash chain over time.</li>
+  <li>Keep the limits visible: a skeptical reviewer sees exactly what was and was not verified.</li>
+</ul>
+
+<h2>Try it</h2>
+<a class="btn" href="https://mrpkk.github.io/verify-demos/pop/verify.html">Verify a sample report offline</a>
+<a class="btn alt" href="https://mrpkk.github.io/verify-demos/pop-app/">Open the map demo</a>
+<p class="muted">Reports from $300. Monitoring from $250/month. The verifier is free.</p>
+
+<footer><p><a href="/verify-demos/proof-of-place/proof-of-place-vs-proof-of-reserve.html">Proof of Place vs proof of reserve</a> · <a href="/verify-demos/living-proof/">Living Proof</a></p></footer>
+</div>
+</body>
+</html>
