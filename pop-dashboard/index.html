@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Proof of Place — карта залогов</title>
+<style>
+  :root{
+    --bg:#070a12;--panel:#0e1422;--line:#1d2637;--txt:#e9eefb;--dim:#8792ab;
+    --gold:#E8B44A;--blue:#5B8DEF;--ok:#3ddc97;--warn:#f5b942;--bad:#ff6b6b;--idle:#5b6478;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 700px at 70% -10%,#121a2c,#070a12 60%);color:var(--txt);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;height:100vh;overflow:hidden}
+  .app{display:grid;grid-template-columns:1fr 380px;height:100vh}
+  header{position:fixed;left:0;right:380px;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:16px 20px;background:linear-gradient(180deg,rgba(7,10,18,.95),rgba(7,10,18,0))}
+  .brand{font-weight:700;letter-spacing:-.3px;font-size:17px}
+  .brand span{color:var(--gold)}
+  .pill{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.03)}
+  .spacer{flex:1}
+  .btn{border:0;border-radius:11px;padding:10px 16px;font-weight:600;font-size:13px;cursor:pointer;background:var(--blue);color:#fff}
+  .btn.gold{background:linear-gradient(90deg,var(--gold),#d99a2b);color:#151006}
+  .map{position:relative;overflow:hidden;border-right:1px solid var(--line)}
+  .map svg{position:absolute;inset:0;width:100%;height:100%}
+  .pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer}
+  .pin .dot{width:14px;height:14px;border-radius:50%;border:2px solid #0a0f1a;box-shadow:0 0 0 4px rgba(255,255,255,.06)}
+  .pin .halo{position:absolute;left:-9px;top:-9px;width:32px;height:32px;border-radius:50%;opacity:.25;animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{transform:scale(.6);opacity:.35}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+  .pin .label{position:absolute;left:18px;top:-2px;white-space:nowrap;font-size:11px;color:var(--txt);background:rgba(10,15,26,.8);border:1px solid var(--line);border-radius:7px;padding:2px 7px}
+  .pin.sel .dot{box-shadow:0 0 0 6px rgba(232,180,74,.25)}
+  .legend{position:absolute;left:18px;bottom:18px;display:flex;gap:12px;font-size:11px;color:var(--dim);background:rgba(10,15,26,.75);border:1px solid var(--line);border-radius:10px;padding:8px 12px;backdrop-filter:blur(6px)}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+  .panel{background:var(--panel);padding:18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+  .card{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+  .muted{color:var(--dim);font-size:12px}
+  .chip{font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px;letter-spacing:.04em;text-transform:uppercase}
+  .chip.ok{background:rgba(61,220,151,.12);color:var(--ok);border:1px solid rgba(61,220,151,.3)}
+  .chip.warn{background:rgba(245,185,66,.12);color:var(--warn);border:1px solid rgba(245,185,66,.3)}
+  .chip.bad{background:rgba(255,107,107,.12);color:var(--bad);border:1px solid rgba(255,107,107,.3)}
+  .chip.idle{background:rgba(91,100,120,.15);color:var(--idle);border:1px solid rgba(91,100,120,.35)}
+  .claim{font-size:14px;margin:10px 0 4px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .stat{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .stat b{display:block;font-size:16px;margin-top:2px}
+  .layers{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .layer{display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dashed rgba(255,255,255,.06);padding:6px 0}
+  .layer span:last-child{color:var(--dim)}
+  .timeline{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .event{display:flex;gap:10px;font-size:12px;color:var(--dim)}
+  .event .t{color:var(--txt);min-width:44px}
+  .actions{display:flex;gap:8px;margin-top:14px}
+  .actions .btn{flex:1}
+  .mapnote{position:absolute;right:18px;top:70px;font-size:11px;color:var(--dim);background:rgba(10,15,26,.75);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  @media(max-width:860px){
+    .app{grid-template-columns:1fr}
+    header{right:0}
+    .panel{position:fixed;left:0;right:0;bottom:0;max-height:52vh;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding-bottom:24px}
+    .map{border:0}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="map">
+    <svg viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M40 0H0V40" fill="none" stroke="#141c2c" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="water" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#0c1a2c"/><stop offset="1" stop-color="#08111d"/>
+        </linearGradient>
+      </defs>
+      <rect width="900" height="700" fill="#0a0f1a"/>
+      <rect width="900" height="700" fill="url(#grid)"/>
+      <path d="M-50 560 C 160 500, 240 610, 420 570 S 760 470, 960 520 L 960 760 L -50 760 Z" fill="url(#water)"/>
+      <g stroke="#1b2436" stroke-width="6" fill="none">
+        <path d="M60 120 L 840 180"/><path d="M120 40 L 220 660"/><path d="M520 60 L 470 640"/>
+      </g>
+      <g stroke="#131b29" stroke-width="2" fill="none">
+        <path d="M60 300 L 840 340"/><path d="M300 60 L 360 660"/><path d="M700 80 L 660 620"/>
+      </g>
+      <g fill="#0f1624" stroke="#1a2334">
+        <rect x="140" y="220" width="90" height="60" rx="6"/>
+        <rect x="260" y="250" width="60" height="90" rx="6"/>
+        <rect x="380" y="120" width="80" height="50" rx="6"/>
+        <rect x="560" y="220" width="100" height="70" rx="6"/>
+        <rect x="720" y="360" width="70" height="60" rx="6"/>
+        <rect x="240" y="420" width="80" height="50" rx="6"/>
+      </g>
+    </svg>
+
+    <header>
+      <div class="brand">Proof of <span>Place</span></div>
+      <div class="pill">RWA collateral · live map</div>
+      <div class="spacer"></div>
+      <button class="btn gold">Проверить объект</button>
+    </header>
+
+    <div class="mapnote">12 объектов · 8 проверено · 2 требуют внимания</div>
+
+    <div class="pin sel" style="left:34%;top:38%" data-id="0">
+      <div class="halo" style="background:#3ddc97"></div>
+      <div class="dot" style="background:#3ddc97"></div>
+      <div class="label">Склад «Север» · confirmed</div>
+    </div>
+    <div class="pin" style="left:62%;top:46%" data-id="1">
+      <div class="halo" style="background:#f5b942"></div>
+      <div class="dot" style="background:#f5b942"></div>
+      <div class="label">Дом, Ленинградский · partial</div>
+    </div>
+    <div class="pin" style="left:74%;top:62%" data-id="2">
+      <div class="halo" style="background:#ff6b6b"></div>
+      <div class="dot" style="background:#ff6b6b"></div>
+      <div class="label">Ангар «Восток» · contradicted</div>
+    </div>
+    <div class="pin" style="left:24%;top:64%" data-id="3">
+      <div class="dot" style="background:#5b6478"></div>
+      <div class="label">Ферма «Юг» · нет проверки</div>
+    </div>
+
+    <div class="legend">
+      <span><i style="background:#3ddc97"></i>confirmed</span>
+      <span><i style="background:#f5b942"></i>partial</span>
+      <span><i style="background:#ff6b6b"></i>contradicted</span>
+      <span><i style="background:#5b6478"></i>нет данных</span>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="h1" id="name">Склад «Север»</div>
+          <div class="muted" id="sub">parcel · Москва · залог по кредиту</div>
+        </div>
+        <div class="chip ok" id="chip">confirmed</div>
+      </div>
+      <div class="claim" id="claim">«Склад цел, ворота закрыты, следов затопления нет»</div>
+      <div class="muted" id="when">последняя проверка 12 минут назад</div>
+
+      <div class="stats">
+        <div class="stat"><span class="muted">расстояние</span><b id="dist">2.7 м</b></div>
+        <div class="stat"><span class="muted">бюджет</span><b id="budget">50 м</b></div>
+        <div class="stat"><span class="muted">слоёв</span><b id="layers">3</b></div>
+        <div class="stat"><span class="muted">окно</span><b id="window">в норме</b></div>
+      </div>
+
+      <div class="layers" id="layerList">
+        <div class="layer"><span>content · фото/видео</span><span>sha256 ok</span></div>
+        <div class="layer"><span>position · EXIF + GPS</span><span>2.7 м</span></div>
+        <div class="layer"><span>independent · дрон</span><span>подпись ok</span></div>
+        <div class="layer"><span>immutability</span><span>hash-chain</span></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn gold">Проверить сейчас</button>
+        <button class="btn" style="background:#1a2233">Открыть отчёт</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><b>История</b><span class="muted">офлайн-проверка</span></div>
+      <div class="timeline">
+        <div class="event"><span class="t">12м</span><span>дрон-оператор · подтверждено</span></div>
+        <div class="event"><span class="t">вчера</span><span>клиент · фото, EXIF ok</span></div>
+        <div class="event"><span class="t">28.11</span><span>аудит · partial, 84 м</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Отчёт проверяется без нас: ZIP, 6 шагов, офлайн. Подпись Ed25519. Первая страница — «что мы не проверяли».</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const ASSETS=[
+ {name:"Склад «Север»",sub:"parcel · Москва · залог по кредиту",chip:"ok",verdict:"confirmed",claim:"«Склад цел, ворота закрыты, следов затопления нет»",when:"последняя проверка 12 минут назад",dist:"2.7 м",budget:"50 м",layers:"3",window:"в норме"},
+ {name:"Дом, Ленинградский",sub:"building · залог · RWA-выпуск",chip:"warn",verdict:"partial",claim:"«Дом цел, фасад без повреждений»",when:"проверка 4 часа назад",dist:"84 м",budget:"50 м",layers:"2",window:"в норме"},
+ {name:"Ангар «Восток»",sub:"warehouse · обеспечение",chip:"bad",verdict:"contradicted",claim:"«Ворота закрыты, следов протечки нет»",when:"проверка вчера",dist:"1.2 км",budget:"50 м",layers:"2",window:"вне окна"},
+ {name:"Ферма «Юг»",sub:"crop · залог",chip:"idle",verdict:"нет проверки",claim:"«Урожай на месте, поля без затопления»",when:"проверок не было",dist:"—",budget:"—",layers:"0",window:"—"}
+];
+const pins=[...document.querySelectorAll('.pin')];
+function select(i){
+  const a=ASSETS[i];
+  pins.forEach(p=>p.classList.toggle('sel', p.dataset.id==i));
+  document.getElementById('name').textContent=a.name;
+  document.getElementById('sub').textContent=a.sub;
+  const chip=document.getElementById('chip');
+  chip.className='chip '+a.chip; chip.textContent=a.verdict;
+  document.getElementById('claim').textContent=a.claim;
+  document.getElementById('when').textContent=a.when;
+  document.getElementById('dist').textContent=a.dist;
+  document.getElementById('budget').textContent=a.budget;
+  document.getElementById('layers').textContent=a.layers;
+  document.getElementById('window').textContent=a.window;
+}
+pins.forEach(p=>p.addEventListener('click',()=>select(p.dataset.id)));
+</script>
+</body>
+</html>
