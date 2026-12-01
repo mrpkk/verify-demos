@@ -437,8 +437,19 @@
   }
 })();
 </script>
-<button id="demo" style="margin:12px 0;padding:10px 16px;border:0;border-radius:10px;background:#1f6feb;color:#fff;font:15px system-ui;cursor:pointer">Проверить демо одним нажатием</button>
+<button id="demo" style="margin:12px 6px 12px 0;padding:10px 16px;border:0;border-radius:10px;background:#1f6feb;color:#fff;font:15px system-ui;cursor:pointer">Проверить демо</button><button id="tamper" style="margin:12px 0;padding:10px 16px;border:0;border-radius:10px;background:#8b2c2c;color:#fff;font:15px system-ui;cursor:pointer">Проверить подделку</button>
 <script>
+document.getElementById('tamper').onclick = async function(){
+  try{
+    const c = await fetch('confirmation-tampered.json').then(r=>r.blob());
+    const k = await fetch('keys.json').then(r=>r.blob());
+    const d1 = new DataTransfer(); d1.items.add(new File([c], 'confirmation-tampered.json', {type:'application/json'}));
+    const d2 = new DataTransfer(); d2.items.add(new File([k], 'keys.json', {type:'application/json'}));
+    const f1 = document.getElementById('f1'), f2 = document.getElementById('f2');
+    f1.files = d1.files; f1.dispatchEvent(new Event('change'));
+    f2.files = d2.files; f2.dispatchEvent(new Event('change'));
+  }catch(e){ alert('Демо-файлы доступны только в hosted-версии (http/https).'); }
+};
 document.getElementById('demo').onclick = async function(){
   try{
     const c = await fetch('confirmation.json').then(r=>r.blob());
