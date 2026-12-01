@@ -55,7 +55,7 @@
         <li>Личность субъекта: артефакт аттестует событие, не человека.</li>
         <li>Правду эмитента: подпись доказывает, кто подписал, а не что событие было.</li>
         <li>Медиа и дипфейк: фактор B в этом слайсе — заявленные метрики, они не пересчитываются.</li>
-        <li>WebAuthn: проверяется только флаг <code>user_verified</code> внутри подписи, а не сам ассерт.</li>
+        <li>WebAuthn: проверяются подпись P-256, rpIdHash, origin, challenge, UV и счётчик; аттестация железа не проверяется.</li>
         <li>Одноразовость и отзыв онлайн: офлайн повтор и отзыв ключа не видны.</li>
         <li>Доверие к <code>keys.json</code>: набор ключей не подписан.</li>
       </ul>
@@ -78,7 +78,8 @@
   var TE = new TextEncoder(), TD = new TextDecoder("utf-8", { fatal: true });
   var STAGES = ["parse","schema","version","key","signature","canonical","key_window","window","consistency","limits"];
   var FACTOR_TYPE = { A: "key_possession_2of3", B: "live_task", C: "witness" };
-  var DEFAULT_POLICY = { max_age_s: null, ocr_conf_min: 0.90, phash_dist_max: 10, clock_skew_s: 300 };
+  var DEFAULT_POLICY = { max_age_s: null, ocr_conf_min: 0.90, phash_dist_max: 10, clock_skew_s: 300,
+                         webauthn_rp_id: "rta.lat", webauthn_origin: "https://rta.lat" };
 
   function b64u(s) {
     if (typeof s !== "string") throw new Error("b64");
@@ -88,8 +89,44 @@
     for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
+  function b64ue(bytes) {
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64len(v, lo, hi) {
+    if (typeof v !== "string" || !/^[A-Za-z0-9_-]+$/.test(v)) return false;
+    try { return b64u(v).length >= lo && b64u(v).length <= hi; } catch (e) { return false; }
+  }
+  function concat(a, b) {
+    var out = new Uint8Array(a.length + b.length);
+    out.set(a, 0); out.set(b, a.length);
+    return out;
+  }
+  function derToRaw(der) {
+    if (der.length === 64) return der;
+    if (der[0] !== 0x30) return null;
+    var i = 2;
+    if (der[1] & 0x80) i = 2 + (der[1] & 0x7f);
+    if (der[i] !== 0x02) return null;
+    var rlen = der[i + 1], r = der.slice(i + 2, i + 2 + rlen);
+    i = i + 2 + rlen;
+    if (der[i] !== 0x02) return null;
+    var slen = der[i + 1], s = der.slice(i + 2, i + 2 + slen);
+    function pad(x) {
+      while (x.length > 32 && x[0] === 0) x = x.slice(1);
+      if (x.length > 32) return null;
+      var out = new Uint8Array(32);
+      out.set(x, 32 - x.length);
+      return out;
+    }
+    var R = pad(r), S = pad(s);
+    if (!R || !S) return null;
+    return concat(R, S);
+  }
   function hex(bytes) { return Array.from(bytes, function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
-  async function sha256hex(bytes) { return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))); }
+  async function sha256bytes(bytes) { return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)); }
+  async function sha256hex(bytes) { return hex(await sha256bytes(bytes)); }
 
   function quote(s) {
     var out = '"';
@@ -163,7 +200,7 @@
   var TOP = ["version","confirmation_id","issued_at","subject","action","challenge","factors","required_factors","verdict","limits","key_id","signature"];
   var SUBJECT = ["handle", "key_id"], ACTION = ["intent", "reference"];
   var CHALLENGE = ["id","code_sha256","issued_at","expires_at","ttl_s"];
-  var WEBAUTHN = ["user_verified", "assertion_hash"];
+  var WEBAUTHN = ["credential_id","public_key","alg","authenticator_data","client_data_json","signature","sign_count","user_verified","assertion_hash"];
 
   function factorSchema(f) {
     if (!isObj(f) || !keysOk(f, ["name", "type", "proof"], [])) return false;
@@ -173,7 +210,12 @@
       if (!isObj(p) || !keysOk(p, ["subject_pubkey", "sig_over_challenge_id", "webauthn"], [])) return false;
       if (!reOk(p.subject_pubkey, B64_43) || !reOk(p.sig_over_challenge_id, B64_86)) return false;
       if (!isObj(p.webauthn) || !keysOk(p.webauthn, WEBAUTHN, [])) return false;
-      return typeof p.webauthn.user_verified === "boolean" && reOk(p.webauthn.assertion_hash, HEX64);
+      var w = p.webauthn;
+      if (w.alg !== "ES256") return false;
+      if (!b64len(w.credential_id, 16, 1023) || !b64len(w.public_key, 65, 65)) return false;
+      if (!b64len(w.authenticator_data, 37, 16384) || !b64len(w.client_data_json, 2, 8192)) return false;
+      if (!b64len(w.signature, 8, 80) || !intOk(w.sign_count, 0, 4294967295)) return false;
+      return typeof w.user_verified === "boolean" && reOk(w.assertion_hash, HEX64);
     }
     if (t === "live_task") {
       if (!isObj(p) || !keysOk(p, ["media_sha256","code_ocr","ocr_conf","object_phash_dist","captured_at"], [])) return false;
@@ -224,13 +266,38 @@
   async function factorOk(factor, obj, map, policy, warnings) {
     var p = factor.proof, cid = obj.challenge.id;
     if (factor.type === "key_possession_2of3") {
-      if (!p.webauthn.user_verified) return false;
       var pub;
       try { pub = b64u(p.subject_pubkey); } catch (e) { return false; }
       var ok = false;
       try { ok = nacl.sign.detached.verify(utf8("lp/1:A:" + cid), b64u(p.sig_over_challenge_id), pub); } catch (e) { ok = false; }
-      if (ok) warn(warnings, "webauthn_asserted_only");
-      return ok;
+      if (!ok) return false;
+      var w = p.webauthn;
+      if (!w.user_verified) return false;
+      try {
+        var cd = b64u(w.client_data_json);
+        var cdObj;
+        try { cdObj = JSON.parse(TD.decode(cd)); } catch (e) { return false; }
+        if (!isObj(cdObj) || cdObj.type !== "webauthn.get" ||
+            typeof cdObj.challenge !== "string" || typeof cdObj.origin !== "string") return false;
+        if (cdObj.origin !== policy.webauthn_origin) return false;
+        if (cdObj.challenge !== b64ue(await sha256bytes(utf8("lp/1:A:" + cid)))) return false;
+        var auth = b64u(w.authenticator_data);
+        if (auth.length < 37) return false;
+        var rp = await sha256bytes(utf8(policy.webauthn_rp_id));
+        for (var i = 0; i < 32; i++) if (auth[i] !== rp[i]) return false;
+        if (!(auth[32] & 1) || !(auth[32] & 4)) return false;
+        var count = ((auth[33] << 24) >>> 0) + (auth[34] << 16) + (auth[35] << 8) + auth[36];
+        if (count !== w.sign_count) return false;
+        var msg = concat(auth, await sha256bytes(cd));
+        var key = await crypto.subtle.importKey("raw", b64u(w.public_key),
+          { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+        var rawSig = derToRaw(b64u(w.signature));
+        if (!rawSig) return false;
+        if (!(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, rawSig, msg))) return false;
+        if (await sha256hex(msg) !== w.assertion_hash) return false;
+      } catch (e) { return false; }
+      warn(warnings, "webauthn_attestation_unchecked");
+      return true;
     }
     if (factor.type === "live_task") {
       return p.code_ocr === "match"
