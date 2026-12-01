@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Proof — proof that a person was present, not just a password</title>
+<meta name="description" content="Living Proof returns a portable, offline-verifiable receipt that a live person confirmed a login, payment, or approval — passkey plus a live task, 2 of 3 factors.">
+<link rel="canonical" href="https://mrpkk.github.io/verify-demos/living-proof/">
+<link rel="stylesheet" href="/verify-demos/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":"Living Proof","description":"Human presence confirmation with portable, offline-verifiable receipts.","brand":{"@type":"Brand","name":"Living Proof"},"offers":{"@type":"Offer","price":"0.10","priceCurrency":"USD","description":"Per confirmation; 100 for $10; $99/month up to 1,000."}}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <span class="brand">Living <span>Proof</span> / Proof of Place</span>
+  <a href="/verify-demos/living-proof/">Living Proof</a>
+  <a href="/verify-demos/proof-of-place/">Proof of Place</a>
+  <a href="/verify-demos/compare/living-proof-vs-passkeys.html">Compare</a>
+  <a href="https://mrpkk.github.io/verify-demos/lp/verify.html">Offline verifier</a>
+</nav>
+
+<div class="kicker">Human presence, not a click</div>
+<h1>Proof that a person was present — not just that a password was typed</h1>
+<p class="lead">Living Proof returns a signed receipt for a critical action: a login, a payment, a recovery, a contract approval. The receipt can be checked offline, years later, without calling our server.</p>
+
+<div class="note warn"><strong>What it proves:</strong> a human with the enrolled factors confirmed this exact action at this time. <strong>What it does not prove:</strong> legal identity, age, or that a deepfake is impossible. The limits are signed inside every receipt.</div>
+
+<h2>Why passwords and 2FA are not enough</h2>
+<p>A stolen password is still a login. A one-time code on the same phone is still the same device. An approval button in a workflow proves only that a session was open. None of these leaves evidence that a person was there, and none survives as a portable artifact.</p>
+
+<h2>How it works</h2>
+<div class="grid">
+  <div class="card"><h3>1. Challenge</h3><p>A one-time challenge with a 120-second TTL is bound to the action: amount, order, account, or document hash.</p></div>
+  <div class="card"><h3>2. Two of three factors</h3><p><strong>A</strong> — passkey / key share (WebAuthn, P-256). <strong>B</strong> — a live task: a code on screen, a short video with an object. <strong>C</strong> — a witness signature.</p></div>
+  <div class="card"><h3>3. Portable artifact</h3><p>The result is a canonical JSON artifact signed with Ed25519. Anyone can verify the signature, the time window, and the factor logic with the included offline verifier.</p></div>
+</div>
+
+<h2>Verify it yourself</h2>
+<p>Open the offline verifier, load the sample receipt and the pinned key, disconnect the network. A valid artifact shows <code>VALID</code>; one changed byte shows <code>BAD_SIGNATURE</code>.</p>
+<a class="btn" href="https://mrpkk.github.io/verify-demos/lp/verify.html">Open the offline verifier</a>
+<a class="btn alt" href="/verify-demos/living-proof/human-in-the-loop.html">For AI agent workflows</a>
+
+<h2>Where it fits</h2>
+<ul>
+  <li><strong>Account recovery:</strong> a receipt that a human with the enrolled factors approved the reset.</li>
+  <li><strong>Payments and payouts:</strong> bind the confirmation to the amount and the recipient.</li>
+  <li><strong>Human-in-the-loop agents:</strong> when an agent asks for approval, return evidence, not a log line.</li>
+  <li><strong>Regulated approvals:</strong> keep a verifiable record after the session and the vendor are gone.</li>
+</ul>
+
+<h2>Pricing</h2>
+<p>$0.10 per confirmation. A pack of 100 is $10. $99/month up to 1,000 confirmations. The verifier is free and works offline.</p>
+
+<h2>Honest limits</h2>
+<ul>
+  <li>A compromised device and a compromised server together break factor A.</li>
+  <li>Offline verification does not check single-use; the online registry does.</li>
+  <li>OCR and liveness checks reduce deepfake risk; they do not eliminate it.</li>
+  <li>The artifact attests presence and possession, not legal identity.</li>
+</ul>
+
+<footer>
+  <p>Living Proof and <a href="/verify-demos/proof-of-place/">Proof of Place</a> are built by the same team. <a href="/verify-demos/compare/living-proof-vs-passkeys.html">Living Proof vs passkeys</a>.</p>
+</footer>
+</div>
+</body>
+</html>
