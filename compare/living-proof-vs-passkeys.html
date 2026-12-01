@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Proof vs passkeys — authentication is not an approval receipt</title>
+<meta name="description" content="Passkeys prove control of an account credential. Living Proof proves that a live person confirmed a specific action and returns a portable artifact. Compare scope, evidence, and limits.">
+<link rel="canonical" href="https://mrpkk.github.io/verify-demos/compare/living-proof-vs-passkeys.html">
+<link rel="stylesheet" href="/verify-demos/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Living Proof vs passkeys","description":"Where WebAuthn passkeys stop and what an action-bound, offline-verifiable receipt adds.","author":{"@type":"Organization","name":"Living Proof"}}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <span class="brand">Living <span>Proof</span> / Proof of Place</span>
+  <a href="/verify-demos/living-proof/">Living Proof</a>
+  <a href="/verify-demos/proof-of-place/">Proof of Place</a>
+  <a href="/verify-demos/compare/living-proof-vs-passkeys.html">Compare</a>
+  <a href="https://mrpkk.github.io/verify-demos/lp/verify.html">Offline verifier</a>
+</nav>
+
+<div class="kicker">Scope, not competition</div>
+<h1>Passkeys authenticate an account. Living Proof attests an action.</h1>
+<p class="lead">A passkey is excellent at one job: proving control of a credential to a relying party during a session. It is not designed to produce a portable receipt for a payment, a payout, or an approval that a third party can verify years later.</p>
+
+<table>
+  <tr><th></th><th>Passkey (WebAuthn)</th><th>Living Proof</th></tr>
+  <tr><td>Primary question</td><td>Does this client control the credential?</td><td>Did a live person confirm this action?</td></tr>
+  <tr><td>Bound to</td><td>Origin and RP ID</td><td>Action reference, amount, document hash, time window</td></tr>
+  <tr><td>Output</td><td>Assertion validated by the server</td><td>Signed artifact verifiable offline</td></tr>
+  <tr><td>Extra factors</td><td>Usually one device</td><td>2 of 3: passkey, live task, witness</td></tr>
+  <tr><td>Lifetime</td><td>Session</td><td>Portable record; verifier is a static file</td></tr>
+  <tr><td>If the vendor disappears</td><td>Verification stops</td><td>Artifact and pinned key still verify</td></tr>
+</table>
+
+<h2>They compose</h2>
+<p>Living Proof uses WebAuthn as factor A. The passkey signature is verified at confirmation time, together with a live task and an optional witness. The receipt then commits to the canonical action and is signed by the issuer. Removing the passkey would weaken it; using only the passkey would not produce the receipt.</p>
+
+<div class="note"><strong>What Living Proof still does not do:</strong> it does not turn a passkey into a legal identity, it does not make deepfakes impossible, and offline verification does not detect a replayed artifact. Those limits are written into the signed artifact, not hidden in a help page.</div>
+
+<h2>When to use which</h2>
+<ul>
+  <li><strong>Just a login?</strong> A passkey is the right default. Keep it.</li>
+  <li><strong>A payment or approval that someone will question later?</strong> Add an action-bound receipt.</li>
+  <li><strong>An agent asking a human to approve?</strong> Return evidence, not a session log.</li>
+  <li><strong>An offline or air-gapped reviewer?</strong> Ship the verifier and the artifact.</li>
+</ul>
+
+<a class="btn" href="https://mrpkk.github.io/verify-demos/lp/verify.html">Verify a sample receipt offline</a>
+<a class="btn alt" href="/verify-demos/living-proof/">How Living Proof works</a>
+
+<footer><p><a href="/verify-demos/living-proof/">Living Proof</a> · <a href="/verify-demos/proof-of-place/">Proof of Place</a></p></footer>
+</div>
+</body>
+</html>
