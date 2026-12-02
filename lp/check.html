@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Proof — 90-second offline check</title>
+<meta name="description" content="Verify a Living Proof receipt offline in 90 seconds: open the verifier, load two files, read VALID or BAD_SIGNATURE.">
+<link rel="canonical" href="https://mrpkk.github.io/verify-demos/lp/check.html">
+<style>
+  :root{--bg:#070a12;--panel:#0e1422;--line:#1d2637;--txt:#e9eefb;--dim:#8792ab;--gold:#E8B44A;--blue:#5B8DEF;--ok:#3ddc97;--bad:#ff6b6b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1100px 620px at 75% -10%,#121a2c,#070a12 60%);color:var(--txt);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  .wrap{max-width:780px;margin:0 auto;padding:28px 22px 64px}
+  .brand{font-weight:700;font-size:16px;margin-bottom:28px}.brand span{color:var(--gold)}
+  .kicker{color:var(--gold);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+  h1{font-size:34px;line-height:1.18;letter-spacing:-.5px;margin-bottom:14px}
+  p{color:#cfd7e8;margin-bottom:12px}
+  .timer{font:700 42px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--blue);margin:18px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+  .card h3{margin-bottom:6px}
+  .btn{display:inline-block;background:linear-gradient(90deg,var(--gold),#d99a2b);color:#151006;font-weight:700;border-radius:11px;padding:11px 18px;margin:8px 8px 0 0;text-decoration:none;border:0;cursor:pointer;font-size:15px}
+  .btn.alt{background:var(--blue);color:#fff}
+  code{font:13px/1.5 ui-monospace,Menlo,monospace;background:#0b101c;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  ol{margin:10px 0 10px 22px}li{margin:8px 0;color:#cfd7e8}
+  footer{border-top:1px solid var(--line);margin-top:34px;padding-top:16px;color:var(--dim);font-size:13px}
+  .ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Living <span>Proof</span> · 90-second check</div>
+  <div class="kicker">No network after download</div>
+  <h1>Verify a receipt in 90 seconds</h1>
+  <p>You will check a signed <code>lp/1</code> artifact with a static HTML verifier. The point is not to trust our server: after the files are on your disk, the network is not needed.</p>
+
+  <div class="timer" id="timer">01:30</div>
+  <button class="btn" onclick="start()">Start 90 seconds</button>
+  <a class="btn alt" href="https://mrpkk.github.io/verify-demos/lp/verify.html" target="_blank" rel="noopener">Open verifier</a>
+  <a class="btn alt" href="https://mrpkk.github.io/verify-demos/lp/lp-verify-demo.zip">Download ZIP</a>
+
+  <div class="card">
+    <h3>1. Open the verifier from disk</h3>
+    <p>Download the ZIP, unpack it, and open <code>verify.html</code> in a browser. Do not use the hosted page for the offline claim — the file must be local.</p>
+  </div>
+  <div class="card">
+    <h3>2. Load two files</h3>
+    <p>Load <code>confirmation.json</code> and <code>keys.json</code> from the ZIP. The verifier shows the key fingerprint and the stages.</p>
+  </div>
+  <div class="card">
+    <h3>3. Read the result</h3>
+    <p>Expected: <span class="ok">VALID</span>, warning <code>webauthn_attestation_unchecked</code>. Then load <code>confirmation-tampered.json</code>: expected <span class="bad">BAD_SIGNATURE</span>.</p>
+    <p>Compare the fingerprint in <code>README.txt</code> with the one we sent you outside the ZIP. The ZIP's <code>keys.json</code> is not a trust anchor.</p>
+  </div>
+
+  <div class="card">
+    <h3>What to send back (3 lines)</h3>
+    <ol>
+      <li>Your OS and browser.</li>
+      <li>Did the honest file show <code>VALID</code>? Did the tampered file show <code>BAD_SIGNATURE</code>?</li>
+      <li>Anything confusing in the first 90 seconds.</li>
+    </ol>
+    <p>Send to <a href="mailto:maxim.pkk@gmail.com?subject=Living%20Proof%2090s%20check">maxim.pkk@gmail.com</a> with subject “Living Proof 90s check”.</p>
+  </div>
+
+  <footer>Living Proof · the verifier is a static file; no account, no upload, no network.</footer>
+</div>
+<script>
+  let left = 90, id = null;
+  function render() {
+    const m = String(Math.floor(left / 60)).padStart(2, "0");
+    const s = String(left % 60).padStart(2, "0");
+    document.getElementById("timer").textContent = m + ":" + s;
+  }
+  function start() {
+    if (id) clearInterval(id);
+    left = 90; render();
+    id = setInterval(() => {
+      left -= 1; render();
+      if (left <= 0) { clearInterval(id); id = null; document.getElementById("timer").textContent = "time"; }
+    }, 1000);
+  }
+</script>
+</body>
+</html>
