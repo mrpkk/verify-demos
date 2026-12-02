@@ -206,7 +206,7 @@
   var INTENTS = ["payment", "login", "contract", "presence"];
   var VERDICTS = ["human_confirmed", "failed", "expired"];
   var OCR = ["match", "no_match", "unreadable"];
-  var TOP = ["version","confirmation_id","issued_at","subject","action","challenge","factors","required_factors","verdict","limits","key_id","signature"];
+  var TOP = ["version","confirmation_id","issued_at","subject","action","challenge","factors","required_factors","verdict","limits","key_id","prev_hash","signature"];
   var SUBJECT = ["handle", "key_id"], ACTION = ["intent", "reference"];
   var CHALLENGE = ["id","code_sha256","issued_at","expires_at","ttl_s"];
   var WEBAUTHN = ["credential_id","public_key","alg","authenticator_data","client_data_json","signature","sign_count","user_verified","assertion_hash"];
@@ -259,7 +259,7 @@
     if (!o.factors.every(factorSchema)) return false;
     if (!intOk(o.required_factors, 2, 3) || VERDICTS.indexOf(o.verdict) < 0) return false;
     if (!Array.isArray(o.limits) || !o.limits.every(function (x) { return typeof x === "string"; })) return false;
-    if (!reOk(o.key_id, ART_KEY) || !reOk(o.signature, B64_86)) return false;
+    if (!reOk(o.key_id, ART_KEY) || !reOk(o.prev_hash, HEX64) || !reOk(o.signature, B64_86)) return false;
     return nfcOk(o);
   }
 
