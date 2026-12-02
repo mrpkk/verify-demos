@@ -87,6 +87,7 @@
     var bin = atob(t + "=".repeat((4 - t.length % 4) % 4));
     var out = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    if (b64ue(out) !== s) throw new Error("b64 noncanonical");
     return out;
   }
   function b64ue(bytes) {
