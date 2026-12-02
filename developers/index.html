@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer API — Living Proof and Proof of Place</title>
+<meta name="description" content="HTTP API for signed human-confirmation receipts (lp/1) and physical-place reports (pop/1). Challenge, verify, chain, revocation.">
+<link rel="canonical" href="https://mrpkk.github.io/verify-demos/developers/">
+<link rel="stylesheet" href="/verify-demos/seo.css">
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <span class="brand">Living <span>Proof</span> / Proof of Place</span>
+  <a href="/verify-demos/living-proof/">Living Proof</a>
+  <a href="/verify-demos/proof-of-place/">Proof of Place</a>
+  <a href="/verify-demos/lp/check.html">90-second check</a>
+</nav>
+
+<div class="kicker">Developer API</div>
+<h1>Two artifacts, one rule: the verifier must work offline</h1>
+<p class="lead">The API issues and checks signed artifacts. The verifier is a static file; the API is optional after issuance.</p>
+
+<h2>Living Proof (lp/1)</h2>
+<p>Base: <code>https://rta.lat/lp-api</code> (fallback <code>https://rta.ailegal.legal/lp-api</code>).</p>
+<pre style="background:#0b101c;border:1px solid #1d2637;border-radius:10px;padding:14px;overflow:auto;font-size:13px"># 1. issue a challenge (TTL 30..600)
+curl -s -X POST https://rta.lat/lp-api/api/challenge \
+  -H 'Content-Type: application/json' -d '{"ttl_s":120}'
+
+# 2. after the client builds lp/1, verify it (read-only)
+curl -s -X POST https://rta.lat/lp-api/api/verify \
+  -H 'Content-Type: application/json' --data-binary @confirmation.json
+
+# 3. consume once (requires X-Verifier-Token)
+curl -s -X POST 'https://rta.lat/lp-api/api/verify?consume=1' \
+  -H 'X-Verifier-Token: <token>' --data-binary @confirmation.json
+
+# 4. chain tip
+curl -s https://rta.lat/lp-api/api/tip</pre>
+<p><code>online</code> is one of <code>ok</code>, <code>replay</code>, <code>revoked</code>,
+<code>broken_chain</code>, <code>expired</code>, <code>challenge_mismatch</code>,
+<code>challenge_used</code>, <code>unknown_challenge</code>, <code>skipped</code>.
+The offline code is <code>VALID</code>, <code>TAMPERED</code>, <code>BAD_SIGNATURE</code>,
+<code>UNTRUSTED_KEY</code>, <code>EXPIRED</code>, <code>INCONSISTENT</code>, <code>DISHONEST</code>.</p>
+
+<h2>Proof of Place (pop/1)</h2>
+<p>Base: <code>https://rta.lat/pop-api</code> (fallback <code>https://rta.ailegal.legal/pop-api</code>).</p>
+<pre style="background:#0b101c;border:1px solid #1d2637;border-radius:10px;padding:14px;overflow:auto;font-size:13px"># create a report from a JPEG + claimed position
+curl -s -X POST https://rta.lat/pop-api/api/check \
+  -H 'Content-Type: application/json' \
+  -d '{"photo_b64":"...","lat":55.75,"lon":37.61,"claim":"Gate closed","accuracy_m":12}'
+
+# chain and key status
+curl -s 'https://rta.lat/pop-api/api/chain?limit=20'
+curl -s 'https://rta.lat/pop-api/api/report-status?report_id=pop_...'
+curl -s 'https://rta.lat/pop-api/api/key-status?key_id=pop-api-2026'</pre>
+<p>Photos are capped at 12 MP, decoded at most two at a time, and the same pixels cannot be
+used in two reports. The API returns a signed <code>pop/1</code>; the offline verifier checks
+signature, media bytes, canonical form, verdict, and <code>limits</code>.</p>
+
+<h2>What the API does not do</h2>
+<ul>
+  <li>It does not prove legal identity, title, liens, or valuation.</li>
+  <li>It does not make deepfakes impossible; factor B in the demo is a live-task mock.</li>
+  <li>Offline verification does not detect replay; the registry does.</li>
+  <li>Hardware attestation and ClamAV are not enabled.</li>
+</ul>
+
+<h2>Health and verifiers</h2>
+<p>
+  <a href="https://rta.lat/lp-api/health">LP health</a> ·
+  <a href="https://rta.lat/pop-api/health">PoP health</a> ·
+  <a href="/verify-demos/lp/verify.html">LP offline verifier</a> ·
+  <a href="/verify-demos/pop/verify.html">PoP offline verifier</a>
+</p>
+
+<footer><p>Demo services on a single machine; no SLA. For a pilot, write to maxim.pkk@gmail.com.</p></footer>
+</div>
+</body>
+</html>
