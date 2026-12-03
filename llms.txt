@@ -1,0 +1,32 @@
+# Living Proof / Proof of Place
+
+Two portable evidence formats with free offline verifiers.
+
+## Living Proof (`lp/1`)
+
+A signed JSON artifact for a human-confirmation event: login, payment, contract approval, recovery.
+Factors: subject key + WebAuthn assertion, live task, optional witness. Canonical JSON (RFC 8785),
+Ed25519 signature, explicit `limits`, one-time challenge.
+
+- Product: https://mrpkk.github.io/verify-demos/living-proof/
+- 90-second check: https://mrpkk.github.io/verify-demos/lp/check.html
+- Offline verifier: https://mrpkk.github.io/verify-demos/lp/verify.html
+- Price: $0.10 per confirmation; $99/month up to 1,000.
+- Does not prove legal identity, deepfakes, or hardware attestation. Offline does not check single-use.
+
+## Proof of Place (`pop/1`)
+
+A signed report that an asset was in a claimed place at a claimed time, with content, position,
+independent, and immutability layers. Verdict: `confirmed`, `partial`, `contradicted`, `insufficient`.
+
+- Product: https://mrpkk.github.io/verify-demos/proof-of-place/
+- 90-second check: https://mrpkk.github.io/verify-demos/proof-of-place/check.html
+- Offline verifier: https://mrpkk.github.io/verify-demos/pop/verify.html
+- Price: $300 per report; $900 with independent capture; monitoring from $250/month.
+- Does not prove title, ownership, structural integrity; GPS can be spoofed; accuracy ≤200 m in v1.
+
+## Shared
+
+- Pricing: https://mrpkk.github.io/verify-demos/pricing.html
+- Developer API: https://mrpkk.github.io/verify-demos/developers/
+- Both verifiers are static files and work offline after download.
