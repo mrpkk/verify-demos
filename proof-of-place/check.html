@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof of Place — 90-second offline check</title>
+<meta name="description" content="Verify a Proof of Place receipt offline in 90 seconds: open the verifier, load two files, read VALID or BAD_SIGNATURE.">
+<link rel="canonical" href="https://mrpkk.github.io/verify-demos/proof-of-place/check.html">
+<style>
+  :root{--bg:#070a12;--panel:#0e1422;--line:#1d2637;--txt:#e9eefb;--dim:#8792ab;--gold:#E8B44A;--blue:#5B8DEF;--ok:#3ddc97;--bad:#ff6b6b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1100px 620px at 75% -10%,#121a2c,#070a12 60%);color:var(--txt);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  .wrap{max-width:780px;margin:0 auto;padding:28px 22px 64px}
+  .brand{font-weight:700;font-size:16px;margin-bottom:28px}.brand span{color:var(--gold)}
+  .kicker{color:var(--gold);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+  h1{font-size:34px;line-height:1.18;letter-spacing:-.5px;margin-bottom:14px}
+  p{color:#cfd7e8;margin-bottom:12px}
+  .timer{font:700 42px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--blue);margin:18px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+  .card h3{margin-bottom:6px}
+  .btn{display:inline-block;background:linear-gradient(90deg,var(--gold),#d99a2b);color:#151006;font-weight:700;border-radius:11px;padding:11px 18px;margin:8px 8px 0 0;text-decoration:none;border:0;cursor:pointer;font-size:15px}
+  .btn.alt{background:var(--blue);color:#fff}
+  code{font:13px/1.5 ui-monospace,Menlo,monospace;background:#0b101c;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  ol{margin:10px 0 10px 22px}li{margin:8px 0;color:#cfd7e8}
+  footer{border-top:1px solid var(--line);margin-top:34px;padding-top:16px;color:var(--dim);font-size:13px}
+  .ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Proof <span>of Place</span> · 90-second check</div>
+  <div class="kicker">No network after download</div>
+  <h1>Verify a place report in 90 seconds</h1>
+  <p>You will check a signed <code>pop/1</code> artifact with a static HTML verifier. The point is not to trust our server: after the files are on your disk, the network is not needed.</p>
+
+  <div class="timer" id="timer">01:30</div>
+  <button class="btn" onclick="start()">Start 90 seconds</button>
+  <a class="btn alt" href="https://mrpkk.github.io/verify-demos/proof-of-place/pop-verify-demo.zip">Download ZIP</a>
+
+  <div class="card">
+    <h3>1. Open the verifier from disk</h3>
+    <p>Download the ZIP, unpack it, and open <code>verify.html</code> in a browser. Do not use the hosted page for the offline claim — the file must be local.</p>
+  </div>
+  <div class="card">
+    <h3>2. Load report, media, keys</h3>
+    <p>Load <code>report.json</code>, both files from <code>media/</code>, and <code>keys.json</code>. The verifier shows the key fingerprint and the layers.</p>
+  </div>
+  <div class="card">
+    <h3>3. Read the result</h3>
+    <p>Expected: <span class="ok">VALID</span> with declared/recomputed <code>confirmed</code>. Then load <code>report-tampered.json</code>: expected <span class="bad">BAD_SIGNATURE</span>.</p>
+    <p>Compare the fingerprint in <code>README.txt</code> with the external anchor below. The ZIP's <code>keys.json</code> is not a trust anchor.</p>
+    <p><code>pop-main-2026q4</code> · SHA256: <code>49A0 59C0 3DD4 29C9 A4D5 0670 48AA 4C41 BE1B 5D3F 64C0 BE09 0BA1 1002 294C 07AF</code></p>
+  </div>
+
+  <div class="card">
+    <h3>What to send back (3 lines)</h3>
+    <ol>
+      <li>Your OS and browser.</li>
+      <li>Did the honest files show <code>VALID / confirmed</code>? Did the tampered report show <code>BAD_SIGNATURE</code>?</li>
+      <li>Anything confusing in the first 90 seconds.</li>
+    </ol>
+    <p><a class="btn" href="mailto:maxim.pkk@gmail.com?subject=Proof%20of%20Place%2090s%20check&amp;body=OS%2Fbrowser%3A%0AHonest%20files%3A%0ATampered%20report%3A%0AConfusing%3A%0A">Send results by email</a></p>
+    <p>Or write to <a href="mailto:maxim.pkk@gmail.com?subject=Proof%20of%20Place%2090s%20check">maxim.pkk@gmail.com</a> with subject “Proof of Place 90s check”.</p>
+  </div>
+
+  <footer>Proof of Place · the verifier is a static file; no account, no upload, no network.</footer>
+</div>
+<script>
+  let left = 90, id = null;
+  function render() {
+    const m = String(Math.floor(left / 60)).padStart(2, "0");
+    const s = String(left % 60).padStart(2, "0");
+    document.getElementById("timer").textContent = m + ":" + s;
+  }
+  function start() {
+    if (id) clearInterval(id);
+    left = 90; render();
+    id = setInterval(() => {
+      left -= 1; render();
+      if (left <= 0) { clearInterval(id); id = null; document.getElementById("timer").textContent = "time"; }
+    }, 1000);
+  }
+</script>
+</body>
+</html>
