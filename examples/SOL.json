@@ -1,0 +1,23 @@
+{
+  "status": "VERIFIED",
+  "source": "CoinGecko",
+  "sourceUrl": "https://www.coingecko.com",
+  "checkedAt": "2026-12-11T13:56:36.992Z",
+  "query": "SOL",
+  "match": {
+    "id": "solana",
+    "symbol": "SOL",
+    "name": "Solana"
+  },
+  "market": {
+    "id": "solana",
+    "symbol": "sol",
+    "name": "Solana",
+    "currentPriceUsd": 57.08,
+    "marketCapUsd": 33913827233,
+    "volume24hUsd": 2352118406,
+    "priceChange24hPercent": -5.02074,
+    "lastUpdated": "2026-12-11T13:55:46.000Z"
+  },
+  "disclaimer": "Public market data is not investment advice; missing fields are UNVERIFIED, not zero."
+}
