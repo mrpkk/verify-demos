@@ -1,0 +1,18 @@
+{
+  "name": "solana-pulse",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "CoinGecko + Solana read-only research agent for verified market and on-chain facts.",
+  "bin": {
+    "solana-pulse": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node src/cli.js SOL"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
