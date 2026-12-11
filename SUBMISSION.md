@@ -6,7 +6,7 @@
 
 **Public repo:** `https://github.com/mrpkk/verify-demos/tree/superteam-long-tail` (new `superteam-long-tail` branch; no submission made).
 
-**Demo video:** `https://github.com/mrpkk/verify-demos/raw/superteam-long-tail/demo.mp4`. Local `demo.mp4`, `12` seconds, generated with `ffmpeg`; `ffprobe` verified duration + size; rendered first frame could not be viewed by this model. **Not** uploaded to YouTube / Loom / X. Local proof: `npm test` = `5` tests passed; live read-only checks on `SOL`, `USDC` mint, `CoinGecko`, `Solana RPC`. Real output `examples/SOL.json`. Screenshots / GIFs not created.
+**Demo video:** `https://github.com/mrpkk/verify-demos/raw/superteam-long-tail/demo.mp4`. Local `demo.mp4`, `12` seconds, generated with `ffmpeg`; `ffprobe` verified duration + size; rendered first frame checked with `tesseract` OCR and all title/feature text extracted; model cannot view image input. **Not** uploaded to YouTube / Loom / X. Local proof: `npm test` = `5` tests passed; live read-only checks on `SOL`, `USDC` mint, `CoinGecko`, `Solana RPC`. Real output `examples/SOL.json`. Screenshots / GIFs not created.
 
 **What role does CoinGecko API play in your project?** `CoinGecko` `search` + `coins/markets` are the core market-data source for price, market cap, volume, 24h change, token identity; optional `onchain` token endpoint when `COINGECKO_API_KEY` is configured. Every output includes source + `checkedAt`; missing data remains `UNVERIFIED`, not invented.
 
@@ -20,6 +20,6 @@
 - `CoinGecko` `API` data at work; `CoinGecko` `MCP`, `Docs MCP`, `Agent Skill`, `SDK`, `REST` compatible pattern.
 - Project uses `Solana`; read-only on-chain account inspection + public address balance.
 - `24/7 market agent` / `Token due-diligence`, `Why did it move?`, `Treasury`, `New-pool scout`, `Price check` style use-cases supported where data permits; no claim holder concentration, liquidity, `OFAC`, sanctions, historical rug, oracle, profitability unless separately verified.
-- `README` setup, `.env.example`, attribution, test-ready data, real outputs, no leaked API keys, no fabricated results. `GitHub` public repo + `12s` `demo.mp4` links provided; **YouTube / Loom / X upload not**; rendered first frame not viewable by this model.
+- `README` setup, `.env.example`, attribution, test-ready data, real outputs, no leaked API keys, no fabricated results. `GitHub` public repo + `12s` `demo.mp4` links provided; **YouTube / Loom / X upload not**; rendered first frame checked with `tesseract` OCR.
 - No `contacts`, `external links` inserted into platform proposals; this draft is not platform submission; public repo + demo links required by hackathon if human later submits.
 - Original `price`, `duration`, `scope`, `milestones`, `retainer`, `Safe Deal`, `payment`, `Russia`, `KYC`, `sanctions`, `payout`, `matching`, `order`, `original`, `Russia`, `region`, `processor`, `funds`, `sponsor`, `reward`, `review`, `deadline` checks still pending.
