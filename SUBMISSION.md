@@ -4,7 +4,7 @@
 
 **One-line pitch:** CoinGecko-backed Solana research agent that returns source-labelled market + verified on-chain facts and says `UNVERIFIED` instead of inventing results.
 
-**Public repo:** `https://github.com/mrpkk/superteam-long-tail` (created if `git push` succeeds; no submission made).
+**Public repo:** `https://github.com/mrpkk/verify-demos/tree/superteam-long-tail` (new `superteam-long-tail` branch; no submission made).
 
 **Demo video:** `UNVERIFIED`; no YouTube / Loom / X demo video has been created or uploaded. Local proof: `npm test` = `5` tests passed; live read-only checks on `SOL`, `USDC` mint, `CoinGecko`, `Solana RPC`. Screenshots / GIFs not created.
 
